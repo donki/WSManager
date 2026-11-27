@@ -20,6 +20,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- El banco abre las ventanas sin enseñarlas (General 8.6): ve los controles con nombre y Dialogs. -->
+    <InternalsVisibleTo Include="WSManager.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\WSManager.Core\WSManager.Core.csproj" />
   </ItemGroup>
 

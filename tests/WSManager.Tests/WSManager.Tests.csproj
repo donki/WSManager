@@ -12,10 +12,16 @@
     <IsTestProject>true</IsTestProject>
     <RootNamespace>SocWsManager.Tests</RootNamespace>
     <AssemblyName>WSManager.Tests</AssemblyName>
+    <!-- Las ventanas de la aplicación se abren aquí sin enseñarlas, en un hilo STA (AppWindowTests). -->
+    <UseWPF>true</UseWPF>
+    <!-- Para llamar al manejador de controles del host (UnmanagedCallersOnly) por su puntero. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- Con UseWPF el SDK quita System.IO de los using implícitos. -->
+    <Using Include="System.IO" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,9 +33,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WSManager.Core\WSManager.Core.csproj" />
-    <!-- Se compilan antes, pero no se enlazan: las pruebas los lanzan como procesos. -->
+    <ProjectReference Include="..\..\src\WSManager.App\WSManager.App.csproj" />
+    <!-- El programa de prueba se compila antes, pero no se enlaza: las pruebas lo lanzan como proceso. -->
     <ProjectReference Include="..\WSManager.TestApp\WSManager.TestApp.csproj" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\..\src\WSManager.Host\WSManager.Host.csproj" ReferenceOutputAssembly="false" />
+    <!-- El host se lanza como proceso y también se prueba aquí mismo (consola, controles). -->
+    <ProjectReference Include="..\..\src\WSManager.Host\WSManager.Host.csproj" />
   </ItemGroup>
 
 </Project>

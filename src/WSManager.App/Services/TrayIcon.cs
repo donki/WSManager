@@ -40,7 +40,7 @@ public sealed class TrayIcon : IDisposable
     /// <summary>Lo que se ve al pasar el ratón (servicios y cuántos en marcha).</summary>
     public void SetTip(string tip)
     {
-        _tip = tip.Length > 127 ? tip[..127] : tip;
+        _tip = ServiceTexts.Clip(tip, 127);
         if (!_added)
             return;
         var data = Data();
@@ -56,8 +56,8 @@ public sealed class TrayIcon : IDisposable
             return;
         var data = Data();
         data.uFlags = 0x10;   // NIF_INFO
-        data.szInfoTitle = title.Length > 63 ? title[..63] : title;
-        data.szInfo = text.Length > 255 ? text[..255] : text;
+        data.szInfoTitle = ServiceTexts.Clip(title, 63);
+        data.szInfo = ServiceTexts.Clip(text, 255);
         data.dwInfoFlags = 0x2;   // NIIF_WARNING
         Shell_NotifyIcon(1, ref data);
     }
@@ -173,15 +173,8 @@ public sealed class TrayIcon : IDisposable
         Text = "",
         FontFamily = (FontFamily)Application.Current.FindResource("IconFont"),
         FontSize = 14,
-        Foreground = (Brush)Application.Current.FindResource(StateColorKey(state, unexpected)),
+        Foreground = (Brush)Application.Current.FindResource(ServiceTexts.StateColorKey(state, unexpected)),
         VerticalAlignment = VerticalAlignment.Center,
-    };
-
-    public static string StateColorKey(ServiceState state, bool unexpected) => state switch
-    {
-        ServiceState.Running => "Success",
-        ServiceState.Stopped => unexpected ? "Danger" : "Neutral",
-        _ => "Warning",
     };
 
     public static Separator Separator() => new() { Style = (Style)Application.Current.FindResource("TraySeparator") };

@@ -61,7 +61,7 @@ public partial class ServiceEditorWindow : Window
             w.Owner = owner;
         else
             w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
-        return w.ShowDialog() == true;
+        return Dialogs.Show(w) == true;
     }
 
     // ------------------------------------------------------------------ rellenar
@@ -111,69 +111,67 @@ public partial class ServiceEditorWindow : Window
 
     private static T Value<T>(ComboBox combo) => (T)((ComboBoxItem)combo.SelectedItem).Tag;
 
-    private static string N(long n) => n.ToString(CultureInfo.CurrentCulture);
-
     private void Load(ServiceConfig c)
     {
-        NameBox.Text = c.Name;
+        var f = EditorForm.FromConfig(c);
+        NameBox.Text = f.Name;
         NameBox.IsEnabled = _isNew;
-        AppBox.Text = c.Application;
-        DirBox.Text = c.AppDirectory;
-        ArgsBox.Text = c.AppParameters;
+        AppBox.Text = f.Application;
+        DirBox.Text = f.AppDirectory;
+        ArgsBox.Text = f.AppParameters;
 
-        DisplayNameBox.Text = c.DisplayName == c.Name ? string.Empty : c.DisplayName;
-        DescriptionBox.Text = c.Description;
-        Select(StartCombo, c.Start);
+        DisplayNameBox.Text = f.DisplayName;
+        DescriptionBox.Text = f.Description;
+        Select(StartCombo, f.Start);
 
-        var account = Accounts.Normalize(c.ObjectName);
-        AccountSystem.IsChecked = account == Accounts.LocalSystem;
-        AccountLocal.IsChecked = account == Accounts.LocalService;
-        AccountNetwork.IsChecked = account == Accounts.NetworkService;
-        AccountUser.IsChecked = account is not Accounts.LocalSystem and not Accounts.LocalService and not Accounts.NetworkService;
-        AccountBox.Text = AccountUser.IsChecked == true ? account : string.Empty;
+        AccountSystem.IsChecked = f.Account == AccountKind.LocalSystem;
+        AccountLocal.IsChecked = f.Account == AccountKind.LocalService;
+        AccountNetwork.IsChecked = f.Account == AccountKind.NetworkService;
+        AccountUser.IsChecked = f.Account == AccountKind.User;
+        AccountBox.Text = f.AccountName;
         InteractiveCheck.IsChecked = c.Interactive;
         OnAccountChanged(this, new RoutedEventArgs());
 
-        DependServicesBox.Text = string.Join(Environment.NewLine, c.DependOnService);
-        DependGroupsBox.Text = string.Join(Environment.NewLine, c.DependOnGroup);
+        DependServicesBox.Text = f.DependServices;
+        DependGroupsBox.Text = f.DependGroups;
 
-        Select(PriorityCombo, c.AppPriority);
-        AllCpusCheck.IsChecked = c.AppAffinity.Length == 0;
-        AffinityBox.Text = c.AppAffinity;
+        Select(PriorityCombo, f.Priority);
+        AllCpusCheck.IsChecked = f.AllCpus;
+        AffinityBox.Text = f.Affinity;
         OnAllCpusChanged(this, new RoutedEventArgs());
-        NoConsoleCheck.IsChecked = c.AppNoConsole;
+        NoConsoleCheck.IsChecked = f.NoConsole;
 
-        StopConsoleCheck.IsChecked = !c.AppStopMethodSkip.HasFlag(StopMethods.Console);
-        StopWindowCheck.IsChecked = !c.AppStopMethodSkip.HasFlag(StopMethods.Window);
-        StopThreadsCheck.IsChecked = !c.AppStopMethodSkip.HasFlag(StopMethods.Threads);
-        StopTerminateCheck.IsChecked = !c.AppStopMethodSkip.HasFlag(StopMethods.Terminate);
-        StopConsoleBox.Text = N(c.AppStopMethodConsole);
-        StopWindowBox.Text = N(c.AppStopMethodWindow);
-        StopThreadsBox.Text = N(c.AppStopMethodThreads);
-        KillTreeCheck.IsChecked = c.AppKillProcessTree;
+        StopConsoleCheck.IsChecked = f.StopConsole;
+        StopWindowCheck.IsChecked = f.StopWindow;
+        StopThreadsCheck.IsChecked = f.StopThreads;
+        StopTerminateCheck.IsChecked = f.StopTerminate;
+        StopConsoleBox.Text = f.StopConsoleMs;
+        StopWindowBox.Text = f.StopWindowMs;
+        StopThreadsBox.Text = f.StopThreadsMs;
+        KillTreeCheck.IsChecked = f.KillTree;
 
-        ThrottleBox.Text = N(c.AppThrottle);
-        Select(DefaultActionCombo, c.AppExitDefault);
-        RestartDelayBox.Text = N(c.AppRestartDelay);
-        foreach (var (code, action) in c.AppExitCodes)
-            AddExitCodeRow(code.ToString(CultureInfo.InvariantCulture), action);
+        ThrottleBox.Text = f.Throttle;
+        Select(DefaultActionCombo, f.DefaultAction);
+        RestartDelayBox.Text = f.RestartDelay;
+        foreach (var row in f.ExitCodes)
+            AddExitCodeRow(row.Code, row.Action);
 
-        StdinBox.Text = c.AppStdin;
-        StdoutBox.Text = c.AppStdout;
-        StderrBox.Text = c.AppStderr;
-        Select(StdoutDispositionCombo, c.AppStdoutCreationDisposition);
-        Select(StderrDispositionCombo, c.AppStderrCreationDisposition);
-        TimestampCheck.IsChecked = c.AppTimestampLog;
+        StdinBox.Text = f.Stdin;
+        StdoutBox.Text = f.Stdout;
+        StderrBox.Text = f.Stderr;
+        Select(StdoutDispositionCombo, f.StdoutDisposition);
+        Select(StderrDispositionCombo, f.StderrDisposition);
+        TimestampCheck.IsChecked = f.Timestamp;
 
-        RotateCheck.IsChecked = c.AppRotateFiles;
-        Select(RotateOnlineCombo, c.AppRotateOnline);
-        RotateSecondsBox.Text = N(c.AppRotateSeconds);
-        RotateBytesBox.Text = N(c.AppRotateBytes);
+        RotateCheck.IsChecked = f.Rotate;
+        Select(RotateOnlineCombo, f.RotateOnline);
+        RotateSecondsBox.Text = f.RotateSeconds;
+        RotateBytesBox.Text = f.RotateBytes;
 
-        EnvBox.Text = string.Join(Environment.NewLine, c.AppEnvironment);
-        EnvExtraBox.Text = string.Join(Environment.NewLine, c.AppEnvironmentExtra);
+        EnvBox.Text = f.Environment;
+        EnvExtraBox.Text = f.EnvironmentExtra;
         foreach (var (hook, box) in _hooks)
-            box.Text = c.AppEvents.TryGetValue(hook, out var cmd) ? cmd : string.Empty;
+            box.Text = f.Hooks.TryGetValue(hook, out var cmd) ? cmd : string.Empty;
 
         if (_isNew && c.Name.Length > 0)
             Loaded += (_, _) => AppBox.Focus();
@@ -263,102 +261,66 @@ public partial class ServiceEditorWindow : Window
 
     // ------------------------------------------------------------------ guardar
 
-    private static bool Number(string text, out int value) =>
-        int.TryParse(text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out value) && value >= 0;
+    /// <summary>Lo que hay escrito en las casillas, sin WPF.</summary>
+    private EditorForm Form() => new()
+    {
+        Name = NameBox.Text,
+        Application = AppBox.Text,
+        AppDirectory = DirBox.Text,
+        AppParameters = ArgsBox.Text,
+        DisplayName = DisplayNameBox.Text,
+        Description = DescriptionBox.Text,
+        Start = Value<StartType>(StartCombo),
+        Account = AccountSystem.IsChecked == true ? AccountKind.LocalSystem
+            : AccountLocal.IsChecked == true ? AccountKind.LocalService
+            : AccountNetwork.IsChecked == true ? AccountKind.NetworkService
+            : AccountKind.User,
+        AccountName = AccountBox.Text,
+        Interactive = InteractiveCheck.IsChecked == true,
+        Password = PasswordBox.Password,
+        PasswordConfirm = PasswordConfirmBox.Password,
+        DependServices = DependServicesBox.Text,
+        DependGroups = DependGroupsBox.Text,
+        Priority = Value<PriorityClass>(PriorityCombo),
+        AllCpus = AllCpusCheck.IsChecked == true,
+        Affinity = AffinityBox.Text,
+        NoConsole = NoConsoleCheck.IsChecked == true,
+        StopConsole = StopConsoleCheck.IsChecked == true,
+        StopWindow = StopWindowCheck.IsChecked == true,
+        StopThreads = StopThreadsCheck.IsChecked == true,
+        StopTerminate = StopTerminateCheck.IsChecked == true,
+        StopConsoleMs = StopConsoleBox.Text,
+        StopWindowMs = StopWindowBox.Text,
+        StopThreadsMs = StopThreadsBox.Text,
+        KillTree = KillTreeCheck.IsChecked == true,
+        Throttle = ThrottleBox.Text,
+        DefaultAction = Value<ExitAction>(DefaultActionCombo),
+        RestartDelay = RestartDelayBox.Text,
+        ExitCodes = [.. ExitCodesPanel.Children.OfType<Grid>().Select(ExitCodeOf)],
+        Stdin = StdinBox.Text,
+        Stdout = StdoutBox.Text,
+        Stderr = StderrBox.Text,
+        StdoutDisposition = Value<int>(StdoutDispositionCombo),
+        StderrDisposition = Value<int>(StderrDispositionCombo),
+        Timestamp = TimestampCheck.IsChecked == true,
+        Rotate = RotateCheck.IsChecked == true,
+        RotateOnline = Value<int>(RotateOnlineCombo),
+        RotateSeconds = RotateSecondsBox.Text,
+        RotateBytes = RotateBytesBox.Text,
+        Environment = EnvBox.Text,
+        EnvironmentExtra = EnvExtraBox.Text,
+        Hooks = _hooks.ToDictionary(h => h.Key, h => h.Value.Text),
+    };
 
-    private static List<string> Lines(string text) =>
-        [.. text.Split(["\r\n", "\n"], StringSplitOptions.None).Select(l => l.Trim()).Where(l => l.Length > 0)];
+    private static ExitCodeRow ExitCodeOf(Grid row)
+    {
+        var (codeBox, combo) = ((TextBox, ComboBox))row.Tag;
+        return new ExitCodeRow(codeBox.Text, Value<ExitAction>(combo));
+    }
 
     /// <summary>Lee las casillas a una configuración; si algo no vale, devuelve el texto del error (y en qué pestaña).</summary>
-    private (ServiceConfig Config, string? Error) Collect()
-    {
-        var c = _before.Clone();
-        string? error = null;
-        void Fail(string key, params object[] args) => error ??= Loc.Format(key, args);
-
-        c.Name = NameBox.Text.Trim();
-        if (_isNew)
-        {
-            if (CliRunner.ValidateName(c.Name) is { } bad)
-                Fail(bad);
-            else if (WsmContext.Scm.Exists(c.Name))
-                Fail("ErrServiceExists", c.Name);
-        }
-        c.Application = AppBox.Text.Trim().Trim('"');
-        if (c.Application.Length == 0)
-            Fail("ErrApplicationRequired");
-        c.AppDirectory = DirBox.Text.Trim().Trim('"');
-        c.AppParameters = ArgsBox.Text.Trim();
-
-        c.DisplayName = DisplayNameBox.Text.Trim().Length > 0 ? DisplayNameBox.Text.Trim() : c.Name;
-        c.Description = DescriptionBox.Text.Trim();
-        c.Start = Value<StartType>(StartCombo);
-
-        c.ObjectName = AccountSystem.IsChecked == true ? Accounts.LocalSystem
-            : AccountLocal.IsChecked == true ? Accounts.LocalService
-            : AccountNetwork.IsChecked == true ? Accounts.NetworkService
-            : AccountBox.Text.Trim();
-        if (AccountUser.IsChecked == true && c.ObjectName.Length == 0)
-            Fail("ErrAccountRequired");
-        c.Interactive = AccountSystem.IsChecked == true && InteractiveCheck.IsChecked == true;
-        if (WsmContext.Elevated && AccountUser.IsChecked == true && PasswordBox.Password != PasswordConfirmBox.Password)
-            Fail("PasswordMismatch");
-
-        c.DependOnService = Lines(DependServicesBox.Text);
-        c.DependOnGroup = [.. Lines(DependGroupsBox.Text).Select(g => g.TrimStart('+')).Where(g => g.Length > 0)];
-
-        c.AppPriority = Value<PriorityClass>(PriorityCombo);
-        c.AppAffinity = AllCpusCheck.IsChecked == true ? string.Empty : AffinityBox.Text.Trim();
-        if (AllCpusCheck.IsChecked != true && (c.AppAffinity.Length == 0 || !Affinity.IsValid(c.AppAffinity)))
-            Fail("ErrAffinity", c.AppAffinity);
-        c.AppNoConsole = NoConsoleCheck.IsChecked == true;
-
-        c.AppStopMethodSkip = (StopConsoleCheck.IsChecked == true ? 0 : StopMethods.Console)
-            | (StopWindowCheck.IsChecked == true ? 0 : StopMethods.Window)
-            | (StopThreadsCheck.IsChecked == true ? 0 : StopMethods.Threads)
-            | (StopTerminateCheck.IsChecked == true ? 0 : StopMethods.Terminate);
-        if (Number(StopConsoleBox.Text, out var console)) c.AppStopMethodConsole = console; else Fail("ErrNumber", Loc.Get("FieldStopConsole"));
-        if (Number(StopWindowBox.Text, out var window)) c.AppStopMethodWindow = window; else Fail("ErrNumber", Loc.Get("FieldStopWindow"));
-        if (Number(StopThreadsBox.Text, out var threads)) c.AppStopMethodThreads = threads; else Fail("ErrNumber", Loc.Get("FieldStopThreads"));
-        c.AppKillProcessTree = KillTreeCheck.IsChecked == true;
-
-        if (Number(ThrottleBox.Text, out var throttle)) c.AppThrottle = throttle; else Fail("ErrNumber", Loc.Get("FieldThrottle"));
-        c.AppExitDefault = Value<ExitAction>(DefaultActionCombo);
-        if (Number(RestartDelayBox.Text, out var delay)) c.AppRestartDelay = delay; else Fail("ErrNumber", Loc.Get("FieldRestartDelay"));
-        c.AppExitCodes.Clear();
-        foreach (var row in ExitCodesPanel.Children.OfType<Grid>())
-        {
-            var (codeBox, combo) = ((TextBox, ComboBox))row.Tag;
-            if (!int.TryParse(codeBox.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var code))
-                Fail("ErrExitCode", codeBox.Text);
-            else if (!c.AppExitCodes.TryAdd(code, Value<ExitAction>(combo)))
-                Fail("ErrExitCodeRepeated", code);
-        }
-
-        c.AppStdin = StdinBox.Text.Trim().Trim('"');
-        c.AppStdout = StdoutBox.Text.Trim().Trim('"');
-        c.AppStderr = StderrBox.Text.Trim().Trim('"');
-        c.AppStdoutCreationDisposition = Value<int>(StdoutDispositionCombo);
-        c.AppStderrCreationDisposition = Value<int>(StderrDispositionCombo);
-        c.AppTimestampLog = TimestampCheck.IsChecked == true;
-
-        c.AppRotateFiles = RotateCheck.IsChecked == true;
-        c.AppRotateOnline = Value<int>(RotateOnlineCombo);
-        if (Number(RotateSecondsBox.Text, out var seconds)) c.AppRotateSeconds = seconds; else Fail("ErrNumber", Loc.Get("FieldRotateSeconds"));
-        if (long.TryParse(RotateBytesBox.Text.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out var bytes) && bytes >= 0) c.AppRotateBytes = bytes;
-        else Fail("ErrNumber", Loc.Get("FieldRotateBytes"));
-
-        c.AppEnvironment = Lines(EnvBox.Text);
-        c.AppEnvironmentExtra = Lines(EnvExtraBox.Text);
-        foreach (var line in c.AppEnvironment.Concat(c.AppEnvironmentExtra))
-            if (EnvironmentBuilder.Split(line) is null)
-                Fail("ErrEnvLine", line);
-        c.AppEvents.Clear();
-        foreach (var (hook, box) in _hooks)
-            if (box.Text.Trim().Length > 0)
-                c.AppEvents[hook] = box.Text.Trim();
-        return (c, error);
-    }
+    private (ServiceConfig Config, string? Error) Collect() =>
+        Form().Collect(_before, _isNew, WsmContext.Scm.Exists, WsmContext.Elevated);
 
     private async void OnSave(object sender, RoutedEventArgs e)
     {
@@ -374,18 +336,7 @@ public partial class ServiceEditorWindow : Window
             && !PromptWindow.Confirm(this, Loc.Get("ConfirmTitle"), Loc.Format("ConfirmAppMissing", expanded), danger: false))
             return;
 
-        var password = WsmContext.Elevated && AccountUser.IsChecked == true && PasswordBox.Password.Length > 0 ? PasswordBox.Password : null;
-        var accountChanged = !string.Equals(Accounts.Normalize(_before.ObjectName), Accounts.Normalize(config.ObjectName), StringComparison.OrdinalIgnoreCase)
-            || password is not null;
-        var commands = Operations.Save(config, _isNew, accountChanged);
-        commands.AddRange(Operations.SaveExitCodesAndHooks(_isNew ? new ServiceConfig { Name = config.Name } : _before, config));
-        if (password is not null)
-        {
-            // Elevado: la contraseña va en memoria a la orden (nunca a un fichero).
-            var objectName = commands.FindIndex(c => c.Count >= 3 && c[0] == "set" && c[2] == "ObjectName");
-            if (objectName >= 0)
-                commands[objectName].Add(password);
-        }
+        var commands = EditorForm.SaveCommands(_before, config, _isNew, Form().PasswordToSend(WsmContext.Elevated));
 
         SaveButton.IsEnabled = false;
         try
@@ -396,7 +347,7 @@ public partial class ServiceEditorWindow : Window
                 return;
             if (!_isNew && WsmContext.Scm.Exists(config.Name) && WsmContext.Scm.Status(config.Name).State != ServiceState.Stopped)
                 PromptWindow.Alert(this, Loc.Get("SavedTitle"), Loc.Get("SavedRestartHint"));
-            DialogResult = true;
+            Dialogs.Close(this, true);
         }
         finally
         {
@@ -404,5 +355,5 @@ public partial class ServiceEditorWindow : Window
         }
     }
 
-    private void OnCancel(object sender, RoutedEventArgs e) => DialogResult = false;
+    private void OnCancel(object sender, RoutedEventArgs e) => Dialogs.Close(this, false);
 }

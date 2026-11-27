@@ -16,14 +16,14 @@ public sealed class RowView(ServiceRow row)
     public ServiceRow Row { get; } = row;
     public string Name => Row.Name;
     public string DisplayName => Row.DisplayName;
-    public string NameLine => Row.Imported ? Row.Name + " · " + Loc.Get("ImportedTag") : Row.Name;
-    public string StateText => ServiceActions.StateText(Row.State, Row.Phase);
-    public Brush Dot => (Brush)Application.Current.FindResource(TrayIcon.StateColorKey(Row.State, false));
-    public string StartText => ServiceActions.StartText(Row.Start);
-    public string AccountText => ServiceActions.AccountText(Row.Account);
-    public string ServicePid => Row.ServicePid > 0 ? Row.ServicePid.ToString() : "—";
-    public string AppPid => Row.AppPid > 0 ? Row.AppPid.ToString() : "—";
-    public string Restarts => Row.State == ServiceState.Stopped && Row.Restarts == 0 ? "—" : Row.Restarts.ToString();
+    public string NameLine => ServiceTexts.NameLine(Row);
+    public string StateText => ServiceTexts.State(Row.State, Row.Phase);
+    public Brush Dot => (Brush)Application.Current.FindResource(ServiceTexts.StateColorKey(Row.State, false));
+    public string StartText => ServiceTexts.Start(Row.Start);
+    public string AccountText => ServiceTexts.Account(Row.Account);
+    public string ServicePid => ServiceTexts.Pid(Row.ServicePid);
+    public string AppPid => ServiceTexts.Pid(Row.AppPid);
+    public string Restarts => ServiceTexts.Restarts(Row);
 }
 
 /// <summary>La ventana principal: lista de servicios de WSManager y sus acciones (RF-33).</summary>
@@ -86,16 +86,15 @@ public partial class MainWindow : Window
 
     private void UpdateButtons()
     {
-        var row = Selected;
-        var state = row?.State;
-        EditButton.IsEnabled = row is not null;
-        RemoveButton.IsEnabled = row is not null;
-        LogsButton.IsEnabled = row is not null && (row.Stdout.Length > 0 || row.Stderr.Length > 0);
-        StartButton.IsEnabled = state is ServiceState.Stopped or ServiceState.Paused;
-        PauseButton.IsEnabled = state == ServiceState.Running;
-        StopButton.IsEnabled = state is not null and not ServiceState.Stopped;
-        RestartButton.IsEnabled = state is ServiceState.Running or ServiceState.Paused;
-        RotateButton.IsEnabled = state == ServiceState.Running;
+        var b = ServiceButtons.For(Selected);
+        EditButton.IsEnabled = b.Edit;
+        RemoveButton.IsEnabled = b.Remove;
+        LogsButton.IsEnabled = b.Logs;
+        StartButton.IsEnabled = b.Start;
+        PauseButton.IsEnabled = b.Pause;
+        StopButton.IsEnabled = b.Stop;
+        RestartButton.IsEnabled = b.Restart;
+        RotateButton.IsEnabled = b.Rotate;
     }
 
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateButtons();
@@ -161,7 +160,7 @@ public partial class MainWindow : Window
         menu.IsOpen = true;
     }
 
-    private void OnImport(object sender, RoutedEventArgs e) => new ImportWindow { Owner = this }.ShowDialog();
+    private void OnImport(object sender, RoutedEventArgs e) => Dialogs.Show(new ImportWindow { Owner = this });
 
     private void OnAdmin(object sender, RoutedEventArgs e) => Ops.OpenAdminWindow();
 
@@ -172,11 +171,11 @@ public partial class MainWindow : Window
         ShowStatus(Loc.Get(StartupToggle.IsChecked == true ? "StartupOn" : "StartupOff"));
     }
 
-    private void OnGuide(object sender, RoutedEventArgs e) => new GuideWindow { Owner = this }.ShowDialog();
+    private void OnGuide(object sender, RoutedEventArgs e) => Dialogs.Show(new GuideWindow { Owner = this });
 
-    private void OnNews(object sender, RoutedEventArgs e) => new WhatsNewWindow { Owner = this }.ShowDialog();
+    private void OnNews(object sender, RoutedEventArgs e) => Dialogs.Show(new WhatsNewWindow { Owner = this });
 
     private void OnLanguage(object sender, RoutedEventArgs e) => Loc.Toggle();
 
-    private void OnAbout(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
+    private void OnAbout(object sender, RoutedEventArgs e) => Dialogs.Show(new AboutWindow { Owner = this });
 }

@@ -34,9 +34,12 @@ public static class ThemeManager
 
     public static bool IsDark { get; private set; }
 
-    public static void Apply()
+    public static void Apply() => Apply(PrefersDark());
+
+    /// <summary>Pone los colores del tema claro u oscuro.</summary>
+    internal static void Apply(bool dark)
     {
-        IsDark = PrefersDark();
+        IsDark = dark;
         var r = Application.Current.Resources;
         if (IsDark)
         {

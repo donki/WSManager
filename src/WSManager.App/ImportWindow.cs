@@ -149,7 +149,7 @@ public sealed class ImportWindow : Window
                         new TextBlock { Text = c.DisplayName + "  (" + c.Name + ")", FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("TextPrimary") },
                         new TextBlock
                         {
-                            Text = (c.Importable ? c.Application : Loc.Get("ImportNotImportableShort")) + " · " + ServiceActions.StateText(c.State, string.Empty),
+                            Text = (c.Importable ? c.Application : Loc.Get("ImportNotImportableShort")) + " · " + ServiceTexts.State(c.State, string.Empty),
                             Style = (Style)FindResource("HintText"),
                         },
                     },

@@ -48,7 +48,7 @@ public partial class AboutWindow : Window
         }
     }
 
-    private void OnNewsClick(object sender, RoutedEventArgs e) => new WhatsNewWindow { Owner = this }.ShowDialog();
+    private void OnNewsClick(object sender, RoutedEventArgs e) => Dialogs.Show(new WhatsNewWindow { Owner = this });
 
     private void OnSpanishClick(object sender, RoutedEventArgs e) => Use("es");
 
@@ -64,7 +64,7 @@ public partial class AboutWindow : Window
         Application.Current.Dispatcher.BeginInvoke(() =>
         {
             Loc.Use(language);
-            new AboutWindow { Owner = App.MainView }.ShowDialog();
+            Dialogs.Show(new AboutWindow { Owner = App.MainView });
         });
     }
 

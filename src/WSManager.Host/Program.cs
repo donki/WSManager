@@ -222,7 +222,7 @@ internal static unsafe partial class ServiceRunner
     }
 
     [UnmanagedCallersOnly]
-    private static uint Handler(uint control, uint eventType, nint eventData, nint context)
+    internal static uint Handler(uint control, uint eventType, nint eventData, nint context)
     {
         var s = _supervisor;
         switch (control)

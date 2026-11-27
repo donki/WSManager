@@ -100,7 +100,7 @@ public partial class App : Application
     }
 
     /// <summary>La guía sale sola la primera vez; las novedades al cambiar de versión (§6.7, §6.10).</summary>
-    private void ShowFirstRunWindows()
+    internal void ShowFirstRunWindows()
     {
         var settings = WsmContext.Settings;
         var current = CliRunner.Version();
@@ -109,9 +109,9 @@ public partial class App : Application
         settings.LastSeenVersion = current;
         settings.Save();
         if (guide)
-            new GuideWindow { Owner = MainView }.ShowDialog();
+            Dialogs.Show(new GuideWindow { Owner = MainView });
         else if (news)
-            new WhatsNewWindow { Owner = MainView }.ShowDialog();
+            Dialogs.Show(new WhatsNewWindow { Owner = MainView });
     }
 
     private int RunCommandLine(List<string> args)
@@ -154,7 +154,7 @@ public partial class App : Application
         Refresh();
     }
 
-    private void OnLanguageChanged()
+    internal void OnLanguageChanged()
     {
         WsmContext.Settings.Language = Loc.Language;
         WsmContext.Settings.Save();
@@ -176,7 +176,7 @@ public partial class App : Application
 
     // ------------------------------------------------------------------ lista y bandeja
 
-    private void StartRefresh()
+    internal void StartRefresh()
     {
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _timer.Tick += (_, _) =>
@@ -189,7 +189,7 @@ public partial class App : Application
         _timer.Start();
     }
 
-    private void Refresh()
+    internal void Refresh()
     {
         IReadOnlyList<string> unexpected;
         try
@@ -205,7 +205,7 @@ public partial class App : Application
         if (_tray is null)
             return;
         var rows = WsmContext.List.Rows;
-        _tray.SetTip(Loc.Format("TrayTip", rows.Count, rows.Count(r => r.State == ServiceState.Running)));
+        _tray.SetTip(ServiceTexts.TrayTip(rows));
         foreach (var name in unexpected)
             _tray.Notify(Loc.Get("TrayStoppedTitle"), Loc.Format("TrayStoppedText", name));
         if (WsmContext.List.NewlyImported.Count > 0)
@@ -220,7 +220,7 @@ public partial class App : Application
     /// próxima vuelta de la tarea: se lanza ya (sin elevar: la tarea lo permite), como mucho una
     /// vez por minuto.
     /// </summary>
-    private void RunAutoImportIfNeeded()
+    internal void RunAutoImportIfNeeded()
     {
         if (!WsmContext.AutoImportState.Enabled || WsmContext.List.NssmServices.Count == 0
             || DateTime.UtcNow - _lastAutoImportRun < TimeSpan.FromMinutes(1))
@@ -233,47 +233,54 @@ public partial class App : Application
         });
     }
 
-    private ContextMenu BuildTrayMenu()
+    internal ContextMenu BuildTrayMenu()
     {
         Refresh();
         var menu = new ContextMenu { Style = (Style)FindResource("TrayMenu") };
-        var rows = WsmContext.List.Rows;
-        if (rows.Count == 0)
-            menu.Items.Add(TrayIcon.Item(Loc.Get("TrayNoServices"), "", () => { }, enabled: false));
-        foreach (var row in rows)
-        {
-            var header = new StackPanel { Orientation = Orientation.Horizontal };
-            header.Children.Add(new TextBlock { Text = row.DisplayName });
-            header.Children.Add(new TextBlock
-            {
-                Text = "  " + ServiceActions.StateText(row.State, row.Phase),
-                Foreground = (System.Windows.Media.Brush)FindResource("TextSecondary"),
-            });
-            var item = new MenuItem { Header = header, Style = (Style)FindResource("TrayItem"), Icon = TrayIcon.Dot(row.State, false) };
-            var running = row.State == ServiceState.Running;
-            var stopped = row.State == ServiceState.Stopped;
-            var paused = row.State == ServiceState.Paused;
-            item.Items.Add(TrayIcon.Item(Loc.Get("ActionStart"), "", () => _ = ServiceActions.Start(MainView, row), stopped));
-            item.Items.Add(TrayIcon.Item(Loc.Get("ActionStop"), "", () => _ = ServiceActions.Stop(MainView, row), !stopped, danger: true));
-            item.Items.Add(paused
-                ? TrayIcon.Item(Loc.Get("ActionContinue"), "", () => _ = ServiceActions.Continue(MainView, row))
-                : TrayIcon.Item(Loc.Get("ActionPause"), "", () => _ = ServiceActions.Pause(MainView, row), running));
-            item.Items.Add(TrayIcon.Item(Loc.Get("ActionRestart"), "", () => _ = ServiceActions.Restart(MainView, row), !stopped));
-            item.Items.Add(TrayIcon.Separator());
-            item.Items.Add(TrayIcon.Item(Loc.Get("ActionEdit"), "", () => ServiceActions.Edit(MainView, row)));
-            item.Items.Add(TrayIcon.Item(Loc.Get("ActionStdout"), "", () => ServiceActions.OpenLog(MainView, row, stderr: false), row.Stdout.Length > 0));
-            item.Items.Add(TrayIcon.Item(Loc.Get("ActionStderr"), "", () => ServiceActions.OpenLog(MainView, row, stderr: true), row.Stderr.Length > 0));
-            item.Items.Add(TrayIcon.Separator());
-            item.Items.Add(TrayIcon.Item(Loc.Get("ActionRemove"), "", () => _ = ServiceActions.Remove(MainView, row), danger: true));
-            menu.Items.Add(item);
-        }
-        menu.Items.Add(TrayIcon.Separator());
-        menu.Items.Add(TrayIcon.Item(Loc.Get("ActionNew"), "", () => ServiceActions.New(MainView)));
-        menu.Items.Add(TrayIcon.Item(Loc.Get("ActionImport"), "", () => new ImportWindow { Owner = MainView }.ShowDialog()));
-        menu.Items.Add(TrayIcon.Item(Loc.Get("TrayOpen"), "", ShowMain));
-        menu.Items.Add(TrayIcon.Separator());
-        menu.Items.Add(TrayIcon.Item(Loc.Get("TrayExit"), "", ExitApp));
+        foreach (var entry in TrayMenu.Build(WsmContext.List.Rows))
+            menu.Items.Add(ToControl(entry));
         return menu;
+    }
+
+    /// <summary>Un elemento del menú de <see cref="TrayMenu"/> hecho control de WPF.</summary>
+    private object ToControl(TrayEntry entry)
+    {
+        if (entry.IsSeparator)
+            return TrayIcon.Separator();
+        if (entry.Children is null)
+            return TrayIcon.Item(entry.Text, entry.Glyph, () => Execute(entry), entry.Enabled, entry.Danger);
+        var header = new StackPanel { Orientation = Orientation.Horizontal };
+        header.Children.Add(new TextBlock { Text = entry.Text });
+        header.Children.Add(new TextBlock
+        {
+            Text = "  " + entry.StateText,
+            Foreground = (System.Windows.Media.Brush)FindResource("TextSecondary"),
+        });
+        var item = new MenuItem { Header = header, Style = (Style)FindResource("TrayItem"), Icon = TrayIcon.Dot(entry.Row!.State, false) };
+        foreach (var child in entry.Children)
+            item.Items.Add(ToControl(child));
+        return item;
+    }
+
+    internal void Execute(TrayEntry entry)
+    {
+        var row = entry.Row;
+        switch (entry.Command)
+        {
+            case TrayCommand.Start: _ = ServiceActions.Start(MainView, row!); break;
+            case TrayCommand.Stop: _ = ServiceActions.Stop(MainView, row!); break;
+            case TrayCommand.Pause: _ = ServiceActions.Pause(MainView, row!); break;
+            case TrayCommand.Continue: _ = ServiceActions.Continue(MainView, row!); break;
+            case TrayCommand.Restart: _ = ServiceActions.Restart(MainView, row!); break;
+            case TrayCommand.Edit: ServiceActions.Edit(MainView, row!); break;
+            case TrayCommand.Stdout: ServiceActions.OpenLog(MainView, row!, stderr: false); break;
+            case TrayCommand.Stderr: ServiceActions.OpenLog(MainView, row!, stderr: true); break;
+            case TrayCommand.Remove: _ = ServiceActions.Remove(MainView, row!); break;
+            case TrayCommand.New: ServiceActions.New(MainView); break;
+            case TrayCommand.Import: Dialogs.Show(new ImportWindow { Owner = MainView }); break;
+            case TrayCommand.Open: ShowMain(); break;
+            case TrayCommand.Exit: ExitApp(); break;
+        }
     }
 
     public void ExitApp()
@@ -296,7 +303,7 @@ public partial class App : Application
     /// Gestor global de excepciones (General §6.12): un error inesperado se apunta con su traza y
     /// se avisa en el idioma del usuario, y la aplicación sigue abierta.
     /// </summary>
-    private void GuardAgainstCrashes()
+    internal void GuardAgainstCrashes()
     {
         DispatcherUnhandledException += (_, ex) =>
         {
@@ -312,7 +319,7 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => AppLog.Write($"error fatal: {ex.ExceptionObject}");
     }
 
-    private void ShowUnexpectedError()
+    internal void ShowUnexpectedError()
     {
         if (_showingError)
             return;

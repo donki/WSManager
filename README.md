@@ -125,27 +125,34 @@ de Visual Studio (Build Tools); el script añade `vswhere` al PATH.
 
 ## Pruebas
 
-`tests/WSManager.Tests` (xUnit): **288 pruebas** (286 pasan; 2 de integración que solo corren con
+`tests/WSManager.Tests` (xUnit): **387 pruebas** (385 pasan; 2 de integración que solo corren con
 `SOC_WSM_INTEGRATION=1` en una consola elevada). Registro, configuración (incluida la que deja NSSM),
 espera creciente, acciones de salida, parada escalonada con procesos reales (el programa de prueba
 propio `sOCWSManagerTestApp.exe`: atiende o ignora Ctrl+C, tiene ventana, cola de mensajes, hijos…),
 salidas y rotación, entorno, la línea de órdenes entera (también `dump` → volver a crear da lo mismo),
 importación manual y automática con datos simulados, el host en modo `debug` de punta a punta, textos
-es/en. El registro de prueba va en `HKCU\Software\sOCWSManagerTests\<guid>` y se borra; nunca toca
-`HKLM` ni servicios reales.
+es/en, el editor y el menú del icono sin WPF (`EditorForm`, `TrayMenu`) y **las ventanas de la
+aplicación dentro del banco**: un hilo STA con la `App` en modo aislado; las ventanas se crean pero no
+se enseñan (las modales las contesta `Dialogs`), así que no roban el foco. El registro de prueba va en
+`HKCU\Software\sOCWSManagerTests\<guid>` y se borra; nunca toca `HKLM` ni servicios reales.
 
-- Cobertura de la lógica (`WSManager.Core`): **90,4 %** de líneas (4236 de 4684).
-- Cobertura de toda la aplicación (lógica + host + interfaz): **66,1 %** (4236 de 6404 líneas de C#).
-- Tiempo del banco: **unos 34 s** (`dotnet test --no-build`). Fecha: 2026-10-01.
+- Cobertura de la lógica (`WSManager.Core`): **91,1 %** de líneas.
+- Cobertura de toda la aplicación (General §8.6, solo líneas ejecutables, `tools\cobertura.ps1`):
+  **85,9 %** con el banco (5454 de 6351) y **86,8 %** sumando las pruebas de interfaz
+  (`-Interfaz`). Lo que falta casi todo pide administrador o el sistema de verdad: el SCM y la LSA
+  (`ScmServiceManager`, `LogonRight`, `Platform` del núcleo), el servicio de verdad del host
+  (`ServiceRunner`), el icono de la bandeja (`Shell_NotifyIcon`), la instancia única y el UAC.
+- Tiempo del banco: **unos 41 s** (`dotnet test --no-build`). Fecha: 2026-11-27.
 
-`tests/WSManager.UITests` (FlaUI, modo aislado `SOC_SANDBOX`): **8 pruebas** de interfaz en unos
-**48 s** (ver su [README](tests/WSManager.UITests/README.md)).
+`tests/WSManager.UITests` (FlaUI, modo aislado `SOC_SANDBOX`): **8 pruebas** de interfaz en
+**1 min 28 s** medidas con cobertura (ver su [README](tests/WSManager.UITests/README.md)).
 
 ```
 dotnet test tests\WSManager.Tests
 dotnet test tests\WSManager.Tests --collect:"XPlat Code Coverage"
 dotnet tool restore
 dotnet tool run reportgenerator -reports:tests\WSManager.Tests\TestResults\*\coverage.cobertura.xml -targetdir:cobertura -reporttypes:TextSummary
+.\tools\cobertura.ps1        # toda la app (banco con los procesos que lanza); -Interfaz suma FlaUI
 dotnet test tests\WSManager.UITests
 .\tools\prueba-real.ps1        # como administrador: servicios reales sOCWSManagerTest_*, que se borran
 ```

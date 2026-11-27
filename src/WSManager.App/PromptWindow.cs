@@ -80,7 +80,7 @@ public sealed class PromptWindow : Window
         root.Children.Add(buttons);
         Content = root;
         Loaded += (_, _) => _password?.Focus();
-        KeyDown += (_, e) => { if (e.Key == Key.Escape) DialogResult = false; };
+        KeyDown += (_, e) => { if (e.Key == Key.Escape) Dialogs.Close(this, false); };
     }
 
     private enum Kind
@@ -102,20 +102,20 @@ public sealed class PromptWindow : Window
                 return;
             }
         }
-        DialogResult = true;
+        Dialogs.Close(this, true);
     }
 
     public static void Alert(Window? owner, string title, string message) =>
-        new PromptWindow(owner, title, message, Kind.Alert).ShowDialog();
+        Dialogs.Show(new PromptWindow(owner, title, message, Kind.Alert));
 
     public static bool Confirm(Window? owner, string title, string message, bool danger) =>
-        new PromptWindow(owner, title, message, danger ? Kind.Danger : Kind.Confirm).ShowDialog() == true;
+        Dialogs.Show(new PromptWindow(owner, title, message, danger ? Kind.Danger : Kind.Confirm)) == true;
 
     /// <summary>Contraseña (dos veces). Null si se cancela. Nunca se guarda: va directa al SCM.</summary>
     public static string? AskPassword(Window? owner, string title, string message)
     {
         var w = new PromptWindow(owner, title, message, Kind.Password);
-        return w.ShowDialog() == true ? w._password!.Password : null;
+        return Dialogs.Show(w) == true ? w._password!.Password : null;
     }
 }
 

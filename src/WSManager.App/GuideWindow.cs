@@ -62,7 +62,7 @@ public sealed class GuideWindow : Window
                 () => { ServiceActions.New(this); return Task.CompletedTask; }),
             new(Loc.Get("GuideImportTitle"), Loc.Get("GuideImportText"), "GuideImportAction", "",
                 () => new NssmImport(WsmContext.Scm, WsmContext.Registry).Candidates().Count == 0 ? StepState.Done : StepState.Optional,
-                () => { new ImportWindow { Owner = this }.ShowDialog(); return Task.CompletedTask; }),
+                () => { Dialogs.Show(new ImportWindow { Owner = this }); return Task.CompletedTask; }),
         ];
 
         _counter.Style = (Style)FindResource("HintText");

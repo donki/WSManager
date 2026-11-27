@@ -18,6 +18,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- El banco prueba la consola y el manejador de controles aquí mismo (General 8.6). -->
+    <InternalsVisibleTo Include="WSManager.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\WSManager.Core\WSManager.Core.csproj" />
   </ItemGroup>
 

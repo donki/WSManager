@@ -104,35 +104,4 @@ public static class ServiceActions
         PromptWindow.Alert(owner, Loc.Get("ErrorTitle"), result.Output.Length > 0 ? result.Output : Loc.Get("ErrUnknown"));
         return false;
     }
-
-    /// <summary>Texto del estado para la interfaz.</summary>
-    public static string StateText(ServiceState state, string phase) => state switch
-    {
-        ServiceState.Running when phase == "Throttled" => Loc.Get("StateThrottled"),
-        ServiceState.Running when phase == "NoApp" => Loc.Get("StateNoApp"),
-        ServiceState.Running => Loc.Get("StateRunning"),
-        ServiceState.Stopped => Loc.Get("StateStopped"),
-        ServiceState.Paused => Loc.Get("StatePaused"),
-        ServiceState.StartPending => Loc.Get("StateStarting"),
-        ServiceState.StopPending => Loc.Get("StateStopping"),
-        ServiceState.PausePending => Loc.Get("StatePausing"),
-        ServiceState.ContinuePending => Loc.Get("StateContinuing"),
-        _ => Loc.Get("StateUnknown"),
-    };
-
-    public static string StartText(Model.StartType start) => start switch
-    {
-        Model.StartType.DelayedAuto => Loc.Get("StartDelayed"),
-        Model.StartType.Demand => Loc.Get("StartDemand"),
-        Model.StartType.Disabled => Loc.Get("StartDisabled"),
-        _ => Loc.Get("StartAuto"),
-    };
-
-    public static string AccountText(string account) => Model.Accounts.Normalize(account) switch
-    {
-        Model.Accounts.LocalSystem => Loc.Get("AccountSystem"),
-        Model.Accounts.LocalService => Loc.Get("AccountLocalService"),
-        Model.Accounts.NetworkService => Loc.Get("AccountNetworkService"),
-        var other => other,
-    };
 }
