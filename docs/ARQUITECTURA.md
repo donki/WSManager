@@ -118,6 +118,13 @@ restaura el manejador; todo bajo un cerrojo global porque un proceso solo tiene 
 - **Modo aislado** (`SOC_SANDBOX`, solo Debug): `SandboxServiceManager` + `MemoryRegistry` en la
   carpeta temporal; sin bandeja, sin instancia única, sin UAC, sin arranque con Windows; las
   ventanas no se activan al abrir; `[SOC_SANDBOX]` en el título.
+- **Bandeja aislada** (`SOC_SANDBOX_TRAY=1` además de `SOC_SANDBOX`, solo Debug): pone el icono de
+  la bandeja (sin instancia única ni «enséñate») y `TrayDemo` lee órdenes de `demo.txt` en la carpeta
+  (`cli …`, `import`, `menu`, `submenu`, `theme`, `editor`, `tab`, `guide`, `click`, `close`, `exit`)
+  para mirar menús, globos y ventanas a ojo sin ratón ni teclado.
+- **Letra grande** (General §6.5): `TextScale` lee `TextScaleFactor` (HKCU\Software\Microsoft\Accessibility)
+  y amplía cada ventana al cargarse (contenido con `LayoutTransform` y tamaño, sin salir del área de
+  trabajo); menús y desplegables usan el recurso `TextScaleTransform` de App.xaml.
 
 ## 5. Decisiones
 

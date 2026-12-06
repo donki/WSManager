@@ -334,6 +334,27 @@ public sealed class ScmReadOnlyTests
 /// Pruebas con servicios reales (CA-01): solo con SOC_WSM_INTEGRATION=1 en una consola elevada. El
 /// servicio se llama sOCWSManagerTest_* y se borra siempre al acabar.
 /// </summary>
+/// <summary>
+/// Con <c>SOC_WSM_SERVICE_HOST</c> (tools\cobertura.ps1 -Real) los servicios de prueba ejecutan el
+/// host Debug que mide coverlet en vez de la copia NativeAOT de Archivos de programa, que no se puede
+/// medir; el resto (origen de eventos, carpeta de estado, permisos) es el de verdad.
+/// </summary>
+internal sealed class MeasuredHost(string host) : SocWsManager.Platform.IHostDeployer
+{
+    public static SocWsManager.Platform.IHostDeployer Deployer() =>
+        Environment.GetEnvironmentVariable("SOC_WSM_SERVICE_HOST") is { Length: > 0 } host
+            ? new MeasuredHost(host) : new SocWsManager.Platform.HostDeployer();
+
+    public string EnsureInstalled()
+    {
+        SocWsManager.Platform.HostDeployer.RegisterEventSource();
+        SocWsManager.Platform.HostDeployer.EnsureStateFolder();
+        return "\"" + host + "\"";
+    }
+
+    public void GrantStateAccess(string account) => new SocWsManager.Platform.HostDeployer().GrantStateAccess(account);
+}
+
 public sealed class IntegrationTests
 {
     [IntegrationFact]
@@ -343,7 +364,7 @@ public sealed class IntegrationTests
         var scm = new ScmServiceManager();
         var reg = WinRegistry.Services();
         var output = new StringWriter();
-        var runner = new CliRunner(new CliContext { Scm = scm, Registry = reg, Deployer = new SocWsManager.Platform.HostDeployer(), Out = output, Err = output, WaitTimeout = TimeSpan.FromSeconds(30) });
+        var runner = new CliRunner(new CliContext { Scm = scm, Registry = reg, Deployer = MeasuredHost.Deployer(), Out = output, Err = output, WaitTimeout = TimeSpan.FromSeconds(30) });
         int Run(params string[] args) => runner.Run(args);
         try
         {
@@ -382,7 +403,7 @@ public sealed class IntegrationTests
         var scm = new ScmServiceManager();
         var reg = WinRegistry.Services();
         var output = new StringWriter();
-        var runner = new CliRunner(new CliContext { Scm = scm, Registry = reg, Deployer = new SocWsManager.Platform.HostDeployer(), Out = output, Err = output, WaitTimeout = TimeSpan.FromSeconds(30) });
+        var runner = new CliRunner(new CliContext { Scm = scm, Registry = reg, Deployer = MeasuredHost.Deployer(), Out = output, Err = output, WaitTimeout = TimeSpan.FromSeconds(30) });
         int Run(params string[] args) => runner.Run(args);
         try
         {

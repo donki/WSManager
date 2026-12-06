@@ -42,6 +42,7 @@ public partial class App : Application
         if (langAt < 0 && WsmContext.Settings.Language is { } saved)
             Loc.Use(saved);
         ThemeManager.Apply();
+        TextScale.Register();
 
         // 1. Lote elevado (una operación con UAC): lo hace y se va, sin ventanas ni bandeja.
         if (args.Count >= 3 && args[0] == "--elevated")
@@ -79,10 +80,14 @@ public partial class App : Application
         WindowsStartup.Refresh();
         Loc.LanguageChanged += OnLanguageChanged;
         ServiceActions.Changed += Refresh;
-        if (!Sandbox.IsOn)
+        if (!Sandbox.IsOn || Sandbox.WithTray)
             _tray = new TrayIcon(BuildTrayMenu, ShowMain);
-        else
-            ShutdownMode = ShutdownMode.OnMainWindowClose;   // sin bandeja, cerrar la ventana cierra la prueba
+        if (Sandbox.IsOn)
+            ShutdownMode = ShutdownMode.OnMainWindowClose;   // cerrar la ventana cierra la prueba
+#if DEBUG
+        if (Sandbox.WithTray)
+            TrayDemo.Start(this, _tray);
+#endif
         StartRefresh();
         Task.Run(WsmContext.RefreshAutoImportState);
 
@@ -209,7 +214,7 @@ public partial class App : Application
         foreach (var name in unexpected)
             _tray.Notify(Loc.Get("TrayStoppedTitle"), Loc.Format("TrayStoppedText", name));
         if (WsmContext.List.NewlyImported.Count > 0)
-            _tray.Notify(Loc.Get("TrayImportedTitle"), Loc.Format("TrayImportedText", string.Join(", ", WsmContext.List.NewlyImported)));
+            _tray.Notify(Loc.Get("TrayImportedTitle"), Loc.Format("TrayImportedText", string.Join(", ", WsmContext.List.NewlyImported)), warning: false);
         RunAutoImportIfNeeded();
     }
 
@@ -256,7 +261,7 @@ public partial class App : Application
             Text = "  " + entry.StateText,
             Foreground = (System.Windows.Media.Brush)FindResource("TextSecondary"),
         });
-        var item = new MenuItem { Header = header, Style = (Style)FindResource("TrayItem"), Icon = TrayIcon.Dot(entry.Row!.State, false) };
+        var item = new MenuItem { Header = header, Style = (Style)FindResource("TrayItem"), Icon = TrayIcon.Dot(entry.Row!.State, WsmContext.List.StoppedUnexpectedly(entry.Row.Name)) };
         foreach (var child in entry.Children)
             item.Items.Add(ToControl(child));
         return item;

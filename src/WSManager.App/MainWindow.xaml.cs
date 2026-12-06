@@ -18,7 +18,7 @@ public sealed class RowView(ServiceRow row)
     public string DisplayName => Row.DisplayName;
     public string NameLine => ServiceTexts.NameLine(Row);
     public string StateText => ServiceTexts.State(Row.State, Row.Phase);
-    public Brush Dot => (Brush)Application.Current.FindResource(ServiceTexts.StateColorKey(Row.State, false));
+    public Brush Dot => (Brush)Application.Current.FindResource(ServiceTexts.StateColorKey(Row.State, WsmContext.List?.StoppedUnexpectedly(Row.Name) == true));
     public string StartText => ServiceTexts.Start(Row.Start);
     public string AccountText => ServiceTexts.Account(Row.Account);
     public string ServicePid => ServiceTexts.Pid(Row.ServicePid);

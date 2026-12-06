@@ -49,8 +49,8 @@ public sealed class TrayIcon : IDisposable
         Shell_NotifyIcon(1, ref data);
     }
 
-    /// <summary>Un globo (RF-32: un servicio que se ha parado sin pedirlo).</summary>
-    public void Notify(string title, string text)
+    /// <summary>Un globo: de aviso (RF-32: un servicio que se ha parado sin pedirlo) o informativo.</summary>
+    public void Notify(string title, string text, bool warning = true)
     {
         if (!_added)
             return;
@@ -58,7 +58,7 @@ public sealed class TrayIcon : IDisposable
         data.uFlags = 0x10;   // NIF_INFO
         data.szInfoTitle = ServiceTexts.Clip(title, 63);
         data.szInfo = ServiceTexts.Clip(text, 255);
-        data.dwInfoFlags = 0x2;   // NIIF_WARNING
+        data.dwInfoFlags = warning ? 0x2 : 0x1;   // NIIF_WARNING o NIIF_INFO
         Shell_NotifyIcon(1, ref data);
     }
 
@@ -73,7 +73,7 @@ public sealed class TrayIcon : IDisposable
                 ShowMenu();
             handled = true;
         }
-        else if ((uint)msg == SingleInstance.ShowMessage)
+        else if ((uint)msg == SingleInstance.ShowMessage && !Sandbox.IsOn)
         {
             _open();
             SingleInstance.NotifyShown();
@@ -88,17 +88,18 @@ public sealed class TrayIcon : IDisposable
         return IntPtr.Zero;
     }
 
-    private void ShowMenu()
+    internal ContextMenu ShowMenu()
     {
         var menu = _buildMenu();
         menu.Placement = PlacementMode.MousePoint;
         menu.Opened += (_, _) =>
         {
-            // Sin primer plano el menú no se cierra al pinchar fuera.
-            if (PresentationSource.FromVisual(menu) is HwndSource popup)
+            // Sin primer plano el menú no se cierra al pinchar fuera (en modo aislado no se le quita a nadie).
+            if (!Sandbox.IsOn && PresentationSource.FromVisual(menu) is HwndSource popup)
                 SetForegroundWindow(popup.Handle);
         };
         menu.IsOpen = true;
+        return menu;
     }
 
     private void Add()

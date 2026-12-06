@@ -1,5 +1,27 @@
 # Changelog — sOC WSManager
 
+## 2026.12.6.0 — Letra grande y paradas en rojo · Large text and stops in red
+
+**Español**
+
+- Con la letra grande de Windows (Accesibilidad › Tamaño del texto) las ventanas, los menús y los
+  desplegables se amplían igual, sin cortar nada.
+- Un servicio que se ha parado sin que nadie lo pidiera sale con el punto rojo en la lista y en el
+  menú del icono junto al reloj hasta que vuelve a arrancar.
+- El aviso de «Servicios importados» es informativo, ya no de advertencia.
+- Pruebas: `tools\cobertura.ps1 -Real` (como administrador) hace la prueba real y la mide junto con
+  el banco; en Debug, `SOC_SANDBOX_TRAY` pone el icono de la bandeja en el modo aislado.
+
+**English**
+
+- With Windows large text (Accessibility › Text size) the windows, menus and drop-downs grow the
+  same way, with nothing cut off.
+- A service that stopped without anyone asking shows a red dot in the list and in the menu of the
+  icon next to the clock until it starts again.
+- The "Services imported" notice is informative, no longer a warning.
+- Tests: `tools\cobertura.ps1 -Real` (as administrator) runs the real test and measures it together
+  with the bench; in Debug, `SOC_SANDBOX_TRAY` adds the tray icon to the sandbox mode.
+
 ## 2026.10.16.0 — Menús · Menus
 
 **Español**

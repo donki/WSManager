@@ -185,6 +185,10 @@ public sealed class ServiceListModel(IServiceManager scm, IRegistry registry, st
     public IReadOnlyList<string> NewlyImported { get; private set; } = [];
 
     private HashSet<string>? _imported;
+    private readonly HashSet<string> _unexpected = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Si el servicio se paró sin que se pidiera y sigue parado (su punto sale en rojo).</summary>
+    public bool StoppedUnexpectedly(string name) => _unexpected.Contains(name);
 
     /// <summary>Se avisa de que se va a parar (o dar de baja) desde la aplicación: no es una parada inesperada.</summary>
     public void ExpectStop(string name) => _expected[name] = DateTime.UtcNow;
@@ -226,12 +230,18 @@ public sealed class ServiceListModel(IServiceManager scm, IRegistry registry, st
             {
                 var asked = _expected.TryGetValue(row.Name, out var when) && DateTime.UtcNow - when < TimeSpan.FromMinutes(2);
                 if (!asked)
+                {
                     unexpected.Add(row.DisplayName);
+                    _unexpected.Add(row.Name);
+                }
             }
+            if (row.State != ServiceState.Stopped)
+                _unexpected.Remove(row.Name);
             _last[row.Name] = row.State;
             if (row.State == ServiceState.Stopped)
                 _expected.Remove(row.Name);
         }
+        _unexpected.RemoveWhere(n => !Rows.Any(r => r.Name.Equals(n, StringComparison.OrdinalIgnoreCase)));
         return unexpected;
     }
 }

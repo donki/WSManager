@@ -112,6 +112,17 @@ public static class Sandbox
     public static bool IsOn => false;
 #endif
 
+    /// <summary>
+    /// Con <c>SOC_SANDBOX_TRAY</c> (solo Debug) el modo aislado pone también el icono de la bandeja,
+    /// para mirarla a ojo sin tocar la configuración ni la instancia abierta (que sigue mandando: la
+    /// aislada no reclama la instancia única ni contesta a su «enséñate»).
+    /// </summary>
+#if DEBUG
+    public static bool WithTray { get; } = IsOn && Environment.GetEnvironmentVariable(Variable + "_TRAY") is { Length: > 0 };
+#else
+    public static bool WithTray => false;
+#endif
+
     public static string? Folder { get; private set; }
 
     public static void Apply()

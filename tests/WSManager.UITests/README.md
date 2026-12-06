@@ -27,6 +27,9 @@ Solo en Debug. La aplicación, con `SOC_SANDBOX=<carpeta temporal>`:
 - no pone icono en la bandeja, no tiene instancia única ni arranque con Windows, sus ventanas no se
   activan al abrir y lleva `[SOC_SANDBOX]` en el título.
 
+Con `SOC_SANDBOX_TRAY=1` además pone el icono de la bandeja y lee órdenes de `demo.txt` en la carpeta
+(ver `Services/TrayDemo.cs`): sirve para mirar a ojo el menú del icono y los globos.
+
 ## Capturas
 
 Cada paso deja un PNG (PrintWindow, sin traer la ventana al frente) en `tests\WSManager.UITests\artifacts\`

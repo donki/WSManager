@@ -155,6 +155,7 @@ dotnet tool run reportgenerator -reports:tests\WSManager.Tests\TestResults\*\cov
 .\tools\cobertura.ps1        # toda la app (banco con los procesos que lanza); -Interfaz suma FlaUI
 dotnet test tests\WSManager.UITests
 .\tools\prueba-real.ps1        # como administrador: servicios reales sOCWSManagerTest_*, que se borran
+.\tools\cobertura.ps1 -Real    # como administrador: la prueba real y, además, medida junto con el banco
 ```
 
 ## Licencia
