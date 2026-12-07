@@ -125,7 +125,7 @@ de Visual Studio (Build Tools); el script añade `vswhere` al PATH.
 
 ## Pruebas
 
-`tests/WSManager.Tests` (xUnit): **387 pruebas** (385 pasan; 2 de integración que solo corren con
+`tests/WSManager.Tests` (xUnit): **395 pruebas** (2026-12-07; 393 pasan; 2 de integración que solo corren con
 `SOC_WSM_INTEGRATION=1` en una consola elevada). Registro, configuración (incluida la que deja NSSM),
 espera creciente, acciones de salida, parada escalonada con procesos reales (el programa de prueba
 propio `sOCWSManagerTestApp.exe`: atiende o ignora Ctrl+C, tiene ventana, cola de mensajes, hijos…),
