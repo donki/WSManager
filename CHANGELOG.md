@@ -1,5 +1,20 @@
 # Changelog — sOC WSManager
 
+## 2026.12.7.0 — Menú de los cuadros de texto · Text-box menu
+
+**Español**
+
+- **Botón derecho en los cuadros de texto** (nombre del servicio, ruta, argumentos, buscar…): Cortar,
+  Copiar, Pegar y Seleccionar todo, con sus iconos, en el idioma de la aplicación y con el aspecto de
+  los demás menús, en claro y en oscuro, en vez del menú gris de Windows. La lista de servicios sigue
+  sin menú.
+
+**English**
+
+- **Right-click on text boxes** (service name, path, arguments, search…): Cut, Copy, Paste and Select
+  all, with their icons, in the app's language and with the look of the other menus, in light and
+  dark, instead of the grey Windows menu. The service list still has no menu.
+
 ## 2026.12.6.0 — Letra grande y paradas en rojo · Large text and stops in red
 
 **Español**

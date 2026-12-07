@@ -51,6 +51,10 @@ public static partial class Loc
 
     private static readonly Dictionary<string, string> English = new()
     {
+        ["TextCut"] = "Cut",
+        ["TextCopy"] = "Copy",
+        ["TextPaste"] = "Paste",
+        ["TextSelectAll"] = "Select all",
         // ------------------------------------------------------------ host (Visor de eventos)
         ["EvServiceStarted"] = "Service {0} started; it runs {1}.",
         ["EvServiceStopped"] = "Service {0} stopped.",
@@ -181,6 +185,10 @@ public static partial class Loc
 
     private static readonly Dictionary<string, string> Spanish = new()
     {
+        ["TextCut"] = "Cortar",
+        ["TextCopy"] = "Copiar",
+        ["TextPaste"] = "Pegar",
+        ["TextSelectAll"] = "Seleccionar todo",
         ["EvServiceStarted"] = "Servicio {0} arrancado; ejecuta {1}.",
         ["EvServiceStopped"] = "Servicio {0} parado.",
         ["EvAppStarted"] = "Lanzado {0} (proceso {1}).",

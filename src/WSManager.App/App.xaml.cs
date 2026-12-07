@@ -42,6 +42,7 @@ public partial class App : Application
         if (langAt < 0 && WsmContext.Settings.Language is { } saved)
             Loc.Use(saved);
         ThemeManager.Apply();
+        TextMenu.Install(Loc.Get);
         TextScale.Register();
 
         // 1. Lote elevado (una operación con UAC): lo hace y se va, sin ventanas ni bandeja.
