@@ -20,6 +20,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!--
+      Lápiz y táctil por los mensajes de puntero de Windows, no por la pila antigua de WPF: esa carga
+      tpcps.dll al arrancar y, si un antivirus la bloquea, Windows enseña «Imagen incorrecta» (0xc0000022).
+    -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.EnablePointerSupport" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- El banco abre las ventanas sin enseñarlas (General 8.6): ve los controles con nombre y Dialogs. -->
     <InternalsVisibleTo Include="WSManager.Tests" />
   </ItemGroup>

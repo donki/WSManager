@@ -1,5 +1,19 @@
 # Changelog — sOC WSManager
 
+## 2026.12.29.0 — Sin el aviso «Imagen incorrecta» · No more "Bad Image" message
+
+**Español**
+
+- Al arrancar, WPF cargaba `tpcps.dll`, de los componentes táctiles antiguos de Windows. Si un antivirus la
+  bloqueaba, Windows enseñaba «Imagen incorrecta» (0xc0000022). La aplicación usa ahora los mensajes de
+  puntero de Windows, que no la necesitan; el táctil y el lápiz siguen disponibles.
+
+**English**
+
+- At startup WPF loaded `tpcps.dll`, from the old Windows touch components. If an antivirus blocked it,
+  Windows showed "Bad Image" (0xc0000022). The app now uses Windows pointer messages, which do not need it;
+  touch and pen are still available.
+
 ## 2026.12.7.0 — Menú de los cuadros de texto · Text-box menu
 
 **Español**

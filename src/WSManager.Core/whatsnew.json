@@ -1,5 +1,15 @@
 [
   {
+    "version": "2026.12.29.0",
+    "date": "2026-12-29",
+    "es": [
+      "Ya no sale el aviso «Imagen incorrecta» (tpcps.dll) al arrancar cuando el antivirus bloquea los componentes táctiles antiguos de Windows."
+    ],
+    "en": [
+      "The \"Bad Image\" message (tpcps.dll) no longer appears at startup when the antivirus blocks the old Windows touch components."
+    ]
+  },
+  {
     "version": "2026.12.7.0",
     "date": "2026-12-07",
     "es": [

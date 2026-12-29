@@ -60,3 +60,16 @@ public sealed class PlatformTests : IDisposable
             .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator), Elevation.IsElevated());
     }
 }
+
+/// <summary>Con la pila táctil antigua, WPF carga tpcps.dll al arrancar; si un antivirus la bloquea sale «Imagen incorrecta».</summary>
+public class TouchStackTests
+{
+    [Fact]
+    public void LaAplicacionUsaLosMensajesDePuntero()
+    {
+        var config = System.IO.Path.Combine(AppContext.BaseDirectory, "sOCWSManager.runtimeconfig.json");
+        using var json = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(config));
+        Assert.True(json.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties")
+            .GetProperty("Switch.System.Windows.Input.Stylus.EnablePointerSupport").GetBoolean());
+    }
+}
