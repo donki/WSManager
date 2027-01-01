@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using SocWsManager.Cli;
 using SocWsManager.Import;
+using SocWsManager.Localization;
 using SocWsManager.Model;
 using SocWsManager.Registry;
 using SocWsManager.Scm;
@@ -72,7 +73,7 @@ public sealed class AppSettings
                 var (k, v) = (line[..eq], line[(eq + 1)..]);
                 switch (k)
                 {
-                    case "language": s.Language = v is "es" or "en" ? v : null; break;
+                    case "language": s.Language = Loc.IsSupported(v) ? v : null; break;
                     case "lastSeenVersion": s.LastSeenVersion = v.Length > 0 ? v : null; break;
                     case "guideShown": s.GuideShown = v == "1"; break;
                     case "windowWidth": s.WindowWidth = double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var w) ? w : 0; break;

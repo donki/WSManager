@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SocWsManager.App.Services;
 using SocWsManager.Cli;
@@ -20,19 +19,6 @@ public partial class AboutWindow : Window
         SourceInitialized += (_, _) => ThemeManager.ApplyToWindow(this);
         LogoImage.Source = new BitmapImage(new Uri("pack://application:,,,/Assets/logo.png"));
         VersionLabel.Text = "v" + CliRunner.Version();
-        PaintLanguageButtons();
-    }
-
-    /// <summary>El idioma activo, relleno de marca; el otro, de contorno.</summary>
-    private void PaintLanguageButtons()
-    {
-        var spanish = Loc.Language == "es";
-        var primary = (Brush)FindResource("Primary");
-        var onPrimary = (Brush)FindResource("OnPrimary");
-        SpanishButton.Background = spanish ? primary : Brushes.Transparent;
-        SpanishButton.Foreground = spanish ? onPrimary : primary;
-        EnglishButton.Background = spanish ? Brushes.Transparent : primary;
-        EnglishButton.Foreground = spanish ? primary : onPrimary;
     }
 
     private void OnContactClick(object sender, RoutedEventArgs e)
@@ -49,10 +35,6 @@ public partial class AboutWindow : Window
     }
 
     private void OnNewsClick(object sender, RoutedEventArgs e) => Dialogs.Show(new WhatsNewWindow { Owner = this });
-
-    private void OnSpanishClick(object sender, RoutedEventArgs e) => Use("es");
-
-    private void OnEnglishClick(object sender, RoutedEventArgs e) => Use("en");
 
     /// <summary>Los textos del XAML se fijan al construir: esta ventana se cierra y se vuelve a abrir ya traducida.</summary>
     private void Use(string language)

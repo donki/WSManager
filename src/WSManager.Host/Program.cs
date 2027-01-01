@@ -66,9 +66,10 @@ internal sealed class ConsoleUi : ICliUi
     {
         if (Console.IsInputRedirected)
             return false;
-        Console.Write(message + " [s/N] ");
+        Console.Write(message + " " + Loc.Get("CliYesNo") + " ");
         var answer = Console.ReadLine()?.Trim().ToLowerInvariant();
-        return answer is "s" or "si" or "sí" or "y" or "yes";
+        // El sí de cualquiera de los cinco idiomas; lo demás es no.
+        return answer is "s" or "si" or "sí" or "sì" or "sim" or "y" or "yes" or "o" or "oui";
     }
 
     public string? AskPassword(string account)

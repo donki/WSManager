@@ -166,7 +166,7 @@ Piezas:
   valida al salir de él y al guardar (General §6.8): lo que no vale se dice y no se guarda.
 - **RF-35** Contraseña de la cuenta con el ojo para verla (General §6.6). **No se guarda en
   ningún sitio de la aplicación**: va directa al SCM, que es quien la guarda.
-- **RF-36** Español e inglés (cambio al momento, se recuerda), tema claro y oscuro según Windows,
+- **RF-36** Español, inglés, francés, italiano y portugués de Brasil (cambio al momento, se recuerda), tema claro y oscuro según Windows,
   iconos planos, «Acerca de» canónico con aviso legal, **Novedades** (General §6.7) y **Guía**
   (General §6.10) con: instalar el host, arrancar con Windows, crear el primer servicio e importar.
 - **RF-37** Los errores se dicen en el idioma del usuario, con la razón y qué hacer (General §6.9);

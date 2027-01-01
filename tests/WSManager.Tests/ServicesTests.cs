@@ -44,7 +44,7 @@ public sealed class LocTests : IDisposable
     public void Sin_nombres_de_productos_ajenos_en_los_textos()
     {
         // General §6.13: el gestor original se describe, no se nombra.
-        foreach (var text in Loc.EnglishTable.Values.Concat(Loc.SpanishTable.Values))
+        foreach (var text in Loc.Languages.SelectMany(l => Loc.Table(l).Values))
             Assert.DoesNotMatch(@"(?i)\bnssm\b(?!\.exe)", text.Replace("import-nssm", string.Empty).Replace("NSSM_", string.Empty));
     }
 
@@ -57,11 +57,11 @@ public sealed class LocTests : IDisposable
         Loc.LanguageChanged += On;
         try
         {
-            Loc.Toggle();
+            Loc.Use("en");
             Assert.Equal("en", Loc.Language);
             Loc.Use("en");                     // mismo idioma: no avisa
-            Loc.Use("fr");                     // desconocido: inglés
-            Loc.Toggle();
+            Loc.Use("de");                     // desconocido: inglés
+            Loc.Use("es");
             Assert.Equal("es", Loc.Language);
             Assert.Equal(2, calls);
         }
@@ -72,7 +72,7 @@ public sealed class LocTests : IDisposable
         Assert.Equal("", Loc.Get("NoExisteEstaClave"));
         Assert.Equal("", Loc.Format("NoExisteEstaClave", 1));
         Assert.Contains("X", Loc.Format("ErrServiceNotFound", "X"));
-        foreach (var lang in new[] { "es", "en" })
+        foreach (var lang in Loc.Languages)
         {
             Lang.Set(lang);
             foreach (var key in Loc.EnglishTable.Keys)
@@ -139,7 +139,7 @@ public sealed class AppServicesTests : IDisposable
         Assert.NotEqual(es[0].Items, WhatsNew.Load("en")[0].Items);
         var ver = Version.Parse(CliRunner.Version());
         Assert.Equal(new DateTime(ver.Major, ver.Minor, ver.Build), es[0].Date);   // la versión es la fecha
-        Assert.Equal(WhatsNew.Load("en")[0].Items, WhatsNew.Load("fr")[0].Items);   // sin ese idioma: inglés
+        Assert.Equal(WhatsNew.Load("en")[0].Items, WhatsNew.Load("de")[0].Items);   // sin ese idioma: inglés
         Assert.Empty(WhatsNew.Load("es", new MemoryStream("no es json"u8.ToArray())));
         var seven = "[" + string.Join(",", Enumerable.Range(1, 7).Select(i => $"{{\"version\":\"1.0.{i}\",\"es\":[\"a\"]}}")) + "]";
         Assert.Equal(5, WhatsNew.Load("es", new MemoryStream(Encoding.UTF8.GetBytes(seven))).Count);

@@ -88,7 +88,7 @@ Si hay un fichero -nueva.exe
 La aplicación estaba abierta al copiar la versión nueva: ciérrala (Salir, en el icono del reloj),
 borra el viejo y quítale "-nueva" al nuevo.
 
-Software libre bajo licencia MIT. En español y en inglés, claro y oscuro.
+Software libre bajo licencia MIT. En español, inglés, francés, italiano y portugués de Brasil, claro y oscuro.
 "@
 [IO.File]::WriteAllText("$d\LEEME.txt", $leeme, (New-Object Text.UTF8Encoding $false))
 "OneDrive: " + ((Get-ChildItem $d | ForEach-Object { $_.Name }) -join ', ')

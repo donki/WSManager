@@ -53,43 +53,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,18">
                     <StackPanel>
                         <TextBlock Text="{loc:T LanguageTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,10" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" x:Name="SpanishButton" Style="{StaticResource OutlineButton}" Click="OnSpanishClick" AutomationProperties.Name="Español">
-                                <StackPanel Orientation="Horizontal">
-                                    <!-- Bandera de España, plana, 24x16 -->
-                                    <Grid Width="24" Height="16" Margin="0,0,8,0">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="1*" />
-                                            <RowDefinition Height="2*" />
-                                            <RowDefinition Height="1*" />
-                                        </Grid.RowDefinitions>
-                                        <Rectangle Grid.Row="0" Fill="{StaticResource FlagRed}" />
-                                        <Rectangle Grid.Row="1" Fill="{StaticResource FlagYellow}" />
-                                        <Rectangle Grid.Row="2" Fill="{StaticResource FlagRed}" />
-                                    </Grid>
-                                    <TextBlock Text="Español" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Grid.Column="2" x:Name="EnglishButton" Style="{StaticResource OutlineButton}" Click="OnEnglishClick" AutomationProperties.Name="English">
-                                <StackPanel Orientation="Horizontal">
-                                    <!-- Bandera de EE. UU., plana y simplificada, 24x16 -->
-                                    <Canvas Width="24" Height="16" Margin="0,0,8,0" ClipToBounds="True">
-                                        <Rectangle Width="24" Height="16" Fill="{StaticResource FlagWhite}" />
-                                        <Rectangle Canvas.Top="0" Width="24" Height="2" Fill="{StaticResource FlagUsRed}" />
-                                        <Rectangle Canvas.Top="4" Width="24" Height="2" Fill="{StaticResource FlagUsRed}" />
-                                        <Rectangle Canvas.Top="8" Width="24" Height="2" Fill="{StaticResource FlagUsRed}" />
-                                        <Rectangle Canvas.Top="12" Width="24" Height="2" Fill="{StaticResource FlagUsRed}" />
-                                        <Rectangle Width="11" Height="8" Fill="{StaticResource FlagUsBlue}" />
-                                    </Canvas>
-                                    <TextBlock Text="English" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </Grid>
+                        <loc:LanguagePicker x:Name="Languages" Picked="Use" />
                         <TextBlock Text="{loc:T LanguageHint}" Style="{StaticResource HintText}" TextAlignment="Center" Margin="0,8,0,0" />
                     </StackPanel>
                 </Border>

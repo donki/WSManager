@@ -175,7 +175,14 @@ public partial class MainWindow : Window
 
     private void OnNews(object sender, RoutedEventArgs e) => Dialogs.Show(new WhatsNewWindow { Owner = this });
 
-    private void OnLanguage(object sender, RoutedEventArgs e) => Loc.Toggle();
+    private void OnLanguage(object sender, RoutedEventArgs e)
+    {
+        var picker = new LanguageWindow { Owner = this };
+        Dialogs.Show(picker);
+        // Con el diálogo ya cerrado: cambiar el idioma rehace esta ventana.
+        if (picker.Picked is { } language)
+            Loc.Use(language);
+    }
 
     private void OnAbout(object sender, RoutedEventArgs e) => Dialogs.Show(new AboutWindow { Owner = this });
 }

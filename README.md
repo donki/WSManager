@@ -39,7 +39,7 @@ servicios.
   arrancar el equipo y cada 15 minutos importa sola los servicios de NSSM que aparezcan; los que estén
   en marcha pasan en su próximo arranque (o en el acto, si se marca). La bandeja la lanza al momento
   cuando ve uno nuevo y avisa de lo importado.
-- Español e inglés, tema claro y oscuro, guía de configuración, novedades y «Acerca de».
+- Español, inglés, francés, italiano y portugués de Brasil, tema claro y oscuro, guía de configuración, novedades y «Acerca de».
 
 ## Línea de órdenes (compatible con NSSM)
 
@@ -125,7 +125,7 @@ de Visual Studio (Build Tools); el script añade `vswhere` al PATH.
 
 ## Pruebas
 
-`tests/WSManager.Tests` (xUnit): **396 pruebas** (2026-12-29; 394 pasan; 2 de integración que solo corren con
+`tests/WSManager.Tests` (xUnit): **424 pruebas** (2027-01-01; 422 pasan; 2 de integración que solo corren con
 `SOC_WSM_INTEGRATION=1` en una consola elevada). Registro, configuración (incluida la que deja NSSM),
 espera creciente, acciones de salida, parada escalonada con procesos reales (el programa de prueba
 propio `sOCWSManagerTestApp.exe`: atiende o ignora Ctrl+C, tiene ventana, cola de mensajes, hijos…),

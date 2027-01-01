@@ -1,5 +1,54 @@
 # Changelog — sOC WSManager
 
+## 2027.1.1.0 — Francés, italiano y portugués de Brasil
+
+**Español**
+
+- **La aplicación está en cinco idiomas** (General §7): a español e inglés se suman francés, italiano y
+  portugués de Brasil, también en la guía, las novedades y el aviso legal. La primera vez se usa el
+  idioma de Windows si es uno de los cinco (cualquier portugués lleva al de Brasil); si no, inglés.
+- El selector enseña los cinco, cada uno con su bandera y su nombre en su idioma.
+- También los textos de la línea de órdenes y del Visor de eventos; la pregunta de confirmación acepta
+  el sí de los cinco idiomas (antes ponía siempre «[s/N]», también en inglés).
+- Pruebas: las cinco tablas con las mismas claves y los mismos huecos, la detección y el selector.
+
+**English**
+
+- **The app speaks five languages** (General §7): French, Italian and Brazilian Portuguese join Spanish
+  and English, also in the guide, the release notes and the legal notice. The first time, the Windows
+  language is used if it is one of the five (any Portuguese leads to Brazilian); otherwise, English.
+- The selector shows all five, each with its flag and its name in its own language.
+- Also the command line and Event Viewer texts; the confirmation question accepts the yes of the five
+  languages (it used to show “[s/N]” even in English).
+- Tests: the five tables with the same keys and placeholders, the detection and the selector.
+
+**Français**
+
+- **L'application parle cinq langues** : le français, l'italien et le portugais du Brésil s'ajoutent à
+  l'espagnol et à l'anglais, y compris dans le guide, les nouveautés et les mentions légales. La
+  première fois, la langue de Windows est utilisée si elle en fait partie ; sinon, l'anglais.
+- Le sélecteur affiche les cinq langues, chacune avec son drapeau et son nom.
+- Aussi les textes de la ligne de commande et de l'Observateur d'événements ; la question de
+  confirmation accepte le oui des cinq langues.
+
+**Italiano**
+
+- **L'applicazione parla cinque lingue**: francese, italiano e portoghese brasiliano si aggiungono a
+  spagnolo e inglese, anche nella guida, nelle novità e nell'avviso legale. La prima volta si usa la
+  lingua di Windows se è una delle cinque; altrimenti, l'inglese.
+- Il selettore mostra le cinque lingue, ognuna con la sua bandiera e il suo nome.
+- Anche i testi della riga di comando e del Visualizzatore eventi; la domanda di conferma accetta il
+  sì delle cinque lingue.
+
+**Português (Brasil)**
+
+- **O aplicativo fala cinco idiomas**: francês, italiano e português do Brasil se juntam ao espanhol e
+  ao inglês, também no guia, nas novidades e no aviso legal. Na primeira vez é usado o idioma do
+  Windows, se for um dos cinco; senão, o inglês.
+- O seletor mostra os cinco idiomas, cada um com sua bandeira e seu nome.
+- Também os textos da linha de comando e do Visualizador de Eventos; a pergunta de confirmação aceita
+  o sim dos cinco idiomas.
+
 ## 2026.12.29.0 — Sin el aviso «Imagen incorrecta» · No more "Bad Image" message
 
 **Español**

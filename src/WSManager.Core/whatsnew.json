@@ -1,5 +1,24 @@
 [
   {
+    "version": "2027.1.1.0",
+    "date": "2027-01-01",
+    "es": [
+      "También en francés, italiano y portugués de Brasil: elige el idioma con el botón de la cabecera o en «Acerca de». La primera vez se usa el de Windows."
+    ],
+    "en": [
+      "Now also in French, Italian and Brazilian Portuguese: choose the language with the button at the top or in “About”. The first time, the Windows language is used."
+    ],
+    "fr": [
+      "Désormais aussi en français, en italien et en portugais du Brésil : choisissez la langue avec le bouton en haut ou dans « À propos ». La première fois, c'est celle de Windows."
+    ],
+    "it": [
+      "Ora anche in francese, italiano e portoghese brasiliano: scegli la lingua con il pulsante in alto o in «Informazioni». La prima volta si usa quella di Windows."
+    ],
+    "pt-BR": [
+      "Agora também em francês, italiano e português do Brasil: escolha o idioma no botão do topo ou em “Sobre”. Na primeira vez é usado o do Windows."
+    ]
+  },
+  {
     "version": "2026.12.29.0",
     "date": "2026-12-29",
     "es": [
@@ -7,6 +26,15 @@
     ],
     "en": [
       "The \"Bad Image\" message (tpcps.dll) no longer appears at startup when the antivirus blocks the old Windows touch components."
+    ],
+    "fr": [
+      "Le message « Image incorrecte » (tpcps.dll) n'apparaît plus au démarrage quand l'antivirus bloque les anciens composants tactiles de Windows."
+    ],
+    "it": [
+      "Non appare più l'avviso «Immagine non valida» (tpcps.dll) all'avvio quando l'antivirus blocca i vecchi componenti touch di Windows."
+    ],
+    "pt-BR": [
+      "O aviso “Imagem inválida” (tpcps.dll) não aparece mais ao iniciar quando o antivírus bloqueia os componentes de toque antigos do Windows."
     ]
   },
   {
@@ -17,6 +45,15 @@
     ],
     "en": [
       "Text boxes have the app's own menu on right-click: Cut, Copy, Paste and Select all, with their icons, in light and dark."
+    ],
+    "fr": [
+      "Les zones de texte ont le menu de l'application au clic droit : Couper, Copier, Coller et Tout sélectionner, avec leurs icônes, en clair et en sombre."
+    ],
+    "it": [
+      "Le caselle di testo hanno il menu dell'applicazione con il clic destro: Taglia, Copia, Incolla e Seleziona tutto, con le loro icone, in chiaro e in scuro."
+    ],
+    "pt-BR": [
+      "As caixas de texto têm o menu do próprio aplicativo ao clicar com o botão direito: Recortar, Copiar, Colar e Selecionar tudo, com seus ícones, no claro e no escuro."
     ]
   },
   {
@@ -31,6 +68,21 @@
       "With Windows large text (Accessibility › Text size) the windows, menus and drop-downs grow the same way, with nothing cut off.",
       "A service that stopped without anyone asking shows a red dot in the list and in the menu of the icon next to the clock until it starts again.",
       "The \"Services imported\" notice is informative, no longer a warning."
+    ],
+    "fr": [
+      "Avec le texte agrandi de Windows (Accessibilité › Taille du texte), les fenêtres, les menus et les listes déroulantes s'agrandissent de la même façon, sans rien couper.",
+      "Un service qui s'est arrêté sans que personne ne le demande apparaît avec un point rouge dans la liste et dans le menu de l'icône près de l'horloge jusqu'à son redémarrage.",
+      "La notification « Services importés » est informative, ce n'est plus un avertissement."
+    ],
+    "it": [
+      "Con il testo ingrandito di Windows (Accessibilità › Dimensioni testo) le finestre, i menu e gli elenchi a discesa si ingrandiscono allo stesso modo, senza tagliare nulla.",
+      "Un servizio che si è arrestato senza che nessuno lo chiedesse appare con il punto rosso nell'elenco e nel menu dell'icona accanto all'orologio finché non si riavvia.",
+      "L'avviso «Servizi importati» è informativo, non più di avvertimento."
+    ],
+    "pt-BR": [
+      "Com a letra grande do Windows (Acessibilidade › Tamanho do texto), as janelas, os menus e as listas suspensas aumentam do mesmo jeito, sem cortar nada.",
+      "Um serviço que parou sem que ninguém pedisse aparece com o ponto vermelho na lista e no menu do ícone ao lado do relógio até voltar a iniciar.",
+      "O aviso “Serviços importados” é informativo, não mais de alerta."
     ]
   },
   {
@@ -41,6 +93,15 @@
     ],
     "en": [
       "The menus look the same as in the rest of the sOC apps: \"Stop\" is shown in red and the state of each service in the menu of the icon next to the clock is a coloured icon."
+    ],
+    "fr": [
+      "Les menus ont la même apparence que dans les autres applications sOC : « Arrêter » est en rouge et l'état de chaque service dans le menu de l'icône près de l'horloge est une icône de couleur."
+    ],
+    "it": [
+      "I menu hanno lo stesso aspetto delle altre applicazioni sOC: «Arresta» è in rosso e lo stato di ogni servizio nel menu dell'icona accanto all'orologio è un'icona colorata."
+    ],
+    "pt-BR": [
+      "Os menus têm a mesma aparência dos outros aplicativos sOC: “Parar” aparece em vermelho e o estado de cada serviço no menu do ícone ao lado do relógio é um ícone colorido."
     ]
   },
   {

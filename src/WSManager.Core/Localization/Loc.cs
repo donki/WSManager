@@ -3,31 +3,51 @@ using System.Globalization;
 namespace SocWsManager.Localization;
 
 /// <summary>
-/// Textos en español e inglés (constitución §7 y §8). Ningún texto visible va en el código ni en el
+/// Textos en los cinco idiomas del catálogo: español, inglés, francés, italiano y portugués de Brasil
+/// (constitución §7); los tres últimos van en Loc.French.cs, Loc.Italian.cs y Loc.Portuguese.cs.
+/// Ningún texto visible va en el código ni en el
 /// XAML: todo pasa por aquí. Lo usan el host (Visor de eventos), la línea de órdenes y la interfaz.
 /// Si falta una clave en el idioma activo se usa el inglés, y nunca se enseña la clave.
 /// </summary>
 public static partial class Loc
 {
-    public static string Language { get; private set; } =
-        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "es" : "en";
+    /// <summary>Los idiomas de la interfaz, en el orden del selector.</summary>
+    public static IReadOnlyList<string> Languages { get; } = ["es", "en", "fr", "it", "pt-BR"];
+
+    /// <summary>El idioma de Windows si es uno de los cinco; si no, inglés.</summary>
+    public static string SystemLanguage => Match(CultureInfo.CurrentUICulture.Name);
+
+    public static string Language { get; private set; } = SystemLanguage;
 
     public static event Action? LanguageChanged;
 
     public static void Use(string language)
     {
-        var lang = language == "es" ? "es" : "en";
+        var lang = Match(language);
         if (lang == Language)
             return;
         Language = lang;
         LanguageChanged?.Invoke();
     }
 
-    public static void Toggle() => Use(Language == "es" ? "en" : "es");
-
-    public static string Get(string key)
+    /// <summary>El idioma de la aplicación para un código de cultura: fr-CA es fr, cualquier pt es pt-BR y lo demás, inglés.</summary>
+    public static string Match(string? culture) => culture?.Split('-', '_')[0].ToLowerInvariant() switch
     {
-        var table = Language == "es" ? Spanish : English;
+        "es" => "es",
+        "fr" => "fr",
+        "it" => "it",
+        "pt" => "pt-BR",
+        _ => "en",
+    };
+
+    public static bool IsSupported(string? language) => language is not null && Languages.Contains(language);
+
+    public static string Get(string key) => Get(key, Language);
+
+    /// <summary>El texto en un idioma concreto; si falta, en inglés, y nunca la clave.</summary>
+    public static string Get(string key, string language)
+    {
+        var table = Table(language);
         return table.TryGetValue(key, out var value) ? value
             : English.TryGetValue(key, out var fallback) ? fallback
             : string.Empty;
@@ -45,6 +65,15 @@ public static partial class Loc
             return text;
         }
     }
+
+    internal static IReadOnlyDictionary<string, string> Table(string language) => language switch
+    {
+        "es" => Spanish,
+        "fr" => French,
+        "it" => Italian,
+        "pt-BR" => Portuguese,
+        _ => English,
+    };
 
     internal static IReadOnlyDictionary<string, string> EnglishTable => English;
     internal static IReadOnlyDictionary<string, string> SpanishTable => Spanish;
@@ -100,6 +129,7 @@ public static partial class Loc
             "Exit codes: 0 ok, 1 error, 2 the service does not exist, 3 it is not a WSManager service, 5 administrator needed.",
         ["CliHelpHint"] = "Run 'sOCServiceHost.exe help' to see the commands.",
         ["CliUnknownCommand"] = "Unknown command: {0}.",
+        ["CliYesNo"] = "[y/N]",
         ["CliUsage_install"] = "Usage: install <service> <program> [<arguments>...]",
         ["CliUsage_remove"] = "Usage: remove <service> [confirm]",
         ["CliUsage_edit"] = "Usage: edit <service>",
@@ -232,6 +262,7 @@ public static partial class Loc
             "Códigos de salida: 0 bien, 1 error, 2 el servicio no existe, 3 no es de WSManager, 5 hace falta administrador.",
         ["CliHelpHint"] = "Ejecuta «sOCServiceHost.exe help» para ver las órdenes.",
         ["CliUnknownCommand"] = "Orden desconocida: {0}.",
+        ["CliYesNo"] = "[s/N]",
         ["CliUsage_install"] = "Uso: install <servicio> <programa> [<argumentos>...]",
         ["CliUsage_remove"] = "Uso: remove <servicio> [confirm]",
         ["CliUsage_edit"] = "Uso: edit <servicio>",

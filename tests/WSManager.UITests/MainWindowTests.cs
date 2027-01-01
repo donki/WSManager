@@ -116,6 +116,9 @@ public sealed class MainWindowTests
         var es = app.Button(app.Main, "NewButton").Name;
         app.Capture(app.Main, "es");
         WsmApp.Press(app.Button(app.Main, "LanguageButton"));
+        var languages = app.WaitModal();
+        app.Capture(languages, "idiomas");
+        WsmApp.Press(app.Button(languages, "EnglishButton"));
         Assert.True(Retry.WhileFalse(() => app.Button(app.CurrentMain(), "NewButton").Name != es, WsmApp.Timeout).Result, "no cambia el idioma");
         Assert.Equal("New service", app.Button(app.CurrentMain(), "NewButton").Name);
         app.Capture(app.CurrentMain(), "en");
